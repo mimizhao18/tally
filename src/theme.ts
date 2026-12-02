@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Three looks share one set of semantic tokens. `colors`, `fonts`, `radius`, `shadow` and `ui` are
  * mutable on purpose: applyTheme() rewrites them, and the root remounts so every screen re-reads them.
  */

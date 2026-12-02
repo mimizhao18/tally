@@ -8,7 +8,7 @@ import { colors, radius, ui } from '../../theme';
 import type { Bet, Iou } from '../../types';
 import { Mascot } from '../../ui/art';
 import { Doodle } from '../../ui/doodles';
-import { Avatar, AvatarStack, Bubble, Button, Card, Empty, Header, IconButton, Pill, Screen, Section, Segmented, tap } from '../../ui/kit';
+import { Avatar, AvatarStack, Button, Card, Empty, Header, IconButton, Pill, Screen, Section, Segmented, tap } from '../../ui/kit';
 import { T } from '../../ui/Text';
 import { useToast } from '../../ui/Toast';
 
@@ -52,15 +52,13 @@ export default function Bets() {
       <Card tone="dark" style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Mascot kind="boba" mood={mine.iOwe.length > mine.owedToMe.length ? 'sad' : mine.owedToMe.length > 0 ? 'excited' : 'happy'} size={72} />
-          <Bubble style={{ flex: 1 }}>
-            <T variant="small" weight="bold">
-              {mine.iOwe.length > mine.owedToMe.length
-                ? `You owe more than you're owed. Time to pay up!`
-                : mine.owedToMe.length > 0
-                  ? `Friends owe you ${mine.owedToMe.length}! Go collect.`
-                  : 'All square. Got a pledge?'}
-            </T>
-          </Bubble>
+          <T variant="h3" color={colors.white} style={{ flex: 1 }}>
+            {mine.iOwe.length > mine.owedToMe.length
+              ? `You owe more than you're owed. Time to pay up!`
+              : mine.owedToMe.length > 0
+                ? `Friends owe you ${mine.owedToMe.length}! Go collect.`
+                : 'All square. Got a pledge?'}
+          </T>
         </View>
         <View style={{ flexDirection: 'row', gap: 16 }}>
           <View style={{ flex: 1, gap: 4 }}>
@@ -135,6 +133,7 @@ function BetCard({ bet }: { bet: Bet }) {
     const mineOn = side === 'yes' ? myYes : myNo;
     const won = bet.status === 'resolved' && bet.outcome === side;
     const tone = side === 'yes' ? { bg: colors.mintSoft, fg: colors.mint } : { bg: colors.roseSoft, fg: colors.rose };
+    // Quiet by default so the pledge stays the focus. Colour appears only when a side has won.
     return (
       <Pressable
         disabled={!isOpen || !inAudience}
@@ -149,17 +148,17 @@ function BetCard({ bet }: { bet: Bet }) {
         }}
         style={{
           flex: 1,
-          backgroundColor: tone.bg,
+          backgroundColor: won ? tone.bg : colors.bg,
           borderRadius: radius.md,
           padding: 12,
           gap: 8,
-          borderWidth: mineOn ? 3 : ui.outline > 0 ? 1.5 : 0,
-          borderColor: mineOn ? (ui.outline > 0 ? colors.ink : tone.fg) : tone.fg,
+          borderWidth: mineOn || won ? 2 : 1,
+          borderColor: mineOn ? colors.ink : won ? tone.fg : colors.line,
           opacity: bet.status === 'resolved' && !won ? 0.55 : 1,
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <T variant="label" color={tone.fg}>
+          <T variant="label" color={won ? tone.fg : colors.ink2}>
             {backed ? 'In their corner' : side === 'yes' ? 'Believers' : 'Doubters'}
           </T>
           {won ? <Ionicons name="trophy" size={14} color={tone.fg} /> : null}
@@ -183,20 +182,23 @@ function BetCard({ bet }: { bet: Bet }) {
             {isOpen ? `Closes ${bet.closesLabel}` : bet.status === 'void' ? 'Void' : 'Settled'}
           </T>
         </View>
-        <Pill label={bet.stake.label} doodle={bet.stake.icon} bg={colors.violetSoft} fg={colors.violet} />
-      </View>
-
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Pill label={backed ? 'Backed' : 'Prove me wrong'} icon={backed ? 'heart' : 'flash'} bg={backed ? colors.mintSoft : colors.roseSoft} fg={backed ? colors.mint : colors.rose} />
-        {limited ? <Pill label={mine ? `Just ${invited.length} friend${invited.length === 1 ? '' : 's'}` : inAudience ? 'Invited' : 'Invite only'} icon="lock-closed" bg={colors.violetSoft} fg={colors.violet} /> : null}
+        <Pill label={bet.stake.label} doodle={bet.stake.icon} bg={colors.soft} fg={colors.ink} />
       </View>
 
       <T variant="h2">
-        <T variant="h2" color={colors.flame}>
+        <T variant="h2" color={colors.flameInk}>
           I will{' '}
         </T>
         {bet.text}
       </T>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -6 }}>
+        <Ionicons name={backed ? 'heart' : 'flash'} size={13} color={colors.ink3} />
+        <T variant="caption" color={colors.ink2}>
+          {backed ? 'Backed' : 'Prove me wrong'}
+          {limited ? ` · ${mine ? `Just ${invited.length} friend${invited.length === 1 ? '' : 's'}` : inAudience ? 'Invited' : 'Invite only'}` : ''}
+        </T>
+      </View>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Side side="yes" />
@@ -241,7 +243,7 @@ function BetCard({ bet }: { bet: Bet }) {
               <Button
                 label={backed ? 'They kept it' : 'They did it'}
                 size="sm"
-                variant={myVote === 'yes' ? 'ink' : 'soft'}
+                variant={myVote === 'yes' ? 'ink' : 'ghost'}
                 icon={myVote === 'yes' ? 'checkmark' : undefined}
                 style={{ flex: 1 }}
                 onPress={() => {
@@ -252,7 +254,7 @@ function BetCard({ bet }: { bet: Bet }) {
               <Button
                 label={backed ? "They didn't" : 'No way'}
                 size="sm"
-                variant={myVote === 'no' ? 'ink' : 'soft'}
+                variant={myVote === 'no' ? 'ink' : 'ghost'}
                 icon={myVote === 'no' ? 'checkmark' : undefined}
                 style={{ flex: 1 }}
                 onPress={() => {
