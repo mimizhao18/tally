@@ -510,19 +510,13 @@ export function Bubble({ children, tone = colors.surface, style }: { children: R
   const pop = ui.outline > 0;
   return (
     <View style={[{ justifyContent: 'center' }, style]}>
-      <View
-        style={{
-          backgroundColor: tone,
-          borderRadius: radius.md,
-          paddingHorizontal: 14,
-          paddingVertical: 10,
-          borderWidth: pop ? 2.5 : 0,
-          borderColor: colors.ink,
-          ...(pop ? {} : (shadow.card as ViewStyle)),
-        }}
-      >
-        {children}
-      </View>
+      {pop ? (
+        <Surface bg={tone} corner={radius.md} offset={3} style={{ paddingHorizontal: 14, paddingVertical: 11 }}>
+          {children}
+        </Surface>
+      ) : (
+        <View style={{ backgroundColor: tone, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, ...(shadow.card as ViewStyle) }}>{children}</View>
+      )}
       <View
         style={{
           position: 'absolute',

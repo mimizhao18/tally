@@ -67,10 +67,10 @@ function MyTask({ goalId, task, dark }: { goalId: string; task?: string; dark?: 
   const [text, setText] = useState(task ?? '');
   const pop = ui.name === 'pop';
   if (!editing && task) {
-    return (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%', backgroundColor: dark ? 'rgba(255,255,255,0.22)' : colors.surface, borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 14, borderWidth: pop ? 2.5 : 0, borderColor: colors.ink }}>
+    const row = (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ flex: 1 }}>
-          <T variant="label" color={pop ? colors.ink3 : 'rgba(255,255,255,0.85)'}>
+          <T variant="label" color={pop ? colors.ink2 : 'rgba(255,255,255,0.85)'}>
             Your goal
           </T>
           <T variant="h3" color={pop ? colors.ink : colors.white}>
@@ -79,15 +79,28 @@ function MyTask({ goalId, task, dark }: { goalId: string; task?: string; dark?: 
         </View>
         <Pressable
           hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Edit your goal"
           onPress={() => {
             tap();
             setText(task);
             setEditing(true);
           }}
+          style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: pop ? colors.white : 'rgba(255,255,255,0.25)', borderWidth: pop ? 2 : 0, borderColor: colors.ink }}
         >
-          <Ionicons name="pencil" size={18} color={pop ? colors.ink : colors.white} />
+          <Ionicons name="pencil" size={16} color={pop ? colors.ink : colors.white} />
         </Pressable>
       </View>
+    );
+    // In Pop it reads as a sticky note stuck onto the card.
+    return pop ? (
+      <View style={{ width: '100%', transform: [{ rotate: '-0.8deg' }] }}>
+        <Surface bg="#FFE680" corner={radius.md} offset={3} style={{ paddingVertical: 10, paddingHorizontal: 14 }}>
+          {row}
+        </Surface>
+      </View>
+    ) : (
+      <View style={{ width: '100%', backgroundColor: dark ? 'rgba(255,255,255,0.22)' : colors.surface, borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 14 }}>{row}</View>
     );
   }
   const save = () => {
