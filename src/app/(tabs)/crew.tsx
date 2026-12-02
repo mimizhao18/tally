@@ -69,7 +69,7 @@ export default function Crew() {
           {THEME_LIST.map((t) => {
             const on = t.name === look;
             return (
-              <View key={t.name} style={{ width: '48%' }}>
+              <View key={t.name} style={{ width: '31.5%' }}>
               <Surface
                 onPress={() => {
                   tap('success');
@@ -78,9 +78,9 @@ export default function Crew() {
                 corner={radius.lg}
                 offset={on ? 5 : 3}
                 border={on ? colors.ink : undefined}
-                style={{ alignItems: 'center', gap: 6, padding: 14, opacity: 1 }}
+                style={{ alignItems: 'center', gap: 6, padding: 10, opacity: 1 }}
               >
-                <Mascot kind={t.name === 'pop' ? 'ember' : 'boba'} mood={on ? 'excited' : 'happy'} size={72} bob={on} />
+                <Mascot kind={t.name === 'pop' ? 'ember' : t.name === 'mellow' ? 'snap' : 'boba'} mood={on ? 'excited' : 'happy'} size={56} bob={on} />
                 <T variant="h3">{t.label}</T>
                 <T variant="caption" color={colors.ink3} align="center">
                   {t.blurb}

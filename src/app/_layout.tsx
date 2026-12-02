@@ -66,7 +66,7 @@ function Shell() {
   useEffect(() => {
     AsyncStorage.getItem(THEME_KEY)
       .then((v) => {
-        const t: ThemeName = v === 'cozy' ? 'cozy' : 'pop';
+        const t: ThemeName = v === 'cozy' || v === 'mellow' ? v : 'pop';
         applyTheme(t);
         setThemeState(t);
       })

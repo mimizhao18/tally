@@ -198,7 +198,7 @@ export function Rise({ children, delay = 0 }: { children: React.ReactNode; delay
 }
 
 export function Section({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
-  const pop = ui.name === 'pop';
+  const pop = ui.bold;
   return (
     <Rise>
       <View style={{ gap: 12 }}>
@@ -221,7 +221,7 @@ export function Section({ title, action, children }: { title: string; action?: R
 type BtnVariant = 'ink' | 'lime' | 'soft' | 'ghost' | 'white' | 'danger';
 
 function btnColors(v: BtnVariant): { bg: string; fg: string } {
-  const pop = ui.name === 'pop';
+  const pop = ui.bold;
   switch (v) {
     case 'ink':
       return pop ? { bg: colors.violet, fg: colors.white } : { bg: colors.ink, fg: colors.surface };
@@ -259,8 +259,8 @@ export function Button({
 }) {
   const c = btnColors(variant);
   const h = size === 'lg' ? 58 : size === 'sm' ? 38 : 48;
-  const pop = ui.name === 'pop';
-  const off = pop ? (size === 'sm' ? 2.5 : 3.5) : 0;
+  const pop = ui.bold;
+  const off = pop ? (size === 'sm' ? Math.max(1, ui.hard - 1.5) : ui.hard - 0.5) : 0;
   const lip = pop ? 0 : size === 'sm' ? 3 : ui.lip;
   const { outer, inner } = split(style);
   const flatten = (pressed: boolean): ViewStyle => ({
@@ -273,7 +273,7 @@ export function Button({
     justifyContent: 'center',
     gap: 8,
     ...(pop
-      ? { borderWidth: 2.5, borderColor: colors.ink, transform: pressed ? [{ translateX: off }, { translateY: off }] : [] }
+      ? { borderWidth: ui.outline, borderColor: colors.ink, transform: pressed ? [{ translateX: off }, { translateY: off }] : [] }
       : {
           borderWidth: variant === 'ghost' ? 1.5 : 0,
           borderColor: colors.line,
@@ -386,7 +386,7 @@ export function Segmented<K extends string>({
   value: K;
   onChange: (k: K) => void;
 }) {
-  const pop = ui.name === 'pop';
+  const pop = ui.bold;
   return (
     <View
       style={{
@@ -394,7 +394,7 @@ export function Segmented<K extends string>({
         backgroundColor: pop ? colors.surface : colors.soft,
         borderRadius: radius.pill,
         padding: 4,
-        borderWidth: pop ? 2.5 : 0,
+        borderWidth: pop ? ui.outline : 0,
         borderColor: colors.ink,
       }}
     >
@@ -448,7 +448,7 @@ function PlusGlyph({ size, fill, ink }: { size: number; fill: string; ink: strin
 }
 
 export function IconButton({ icon, onPress, dark, label }: { icon: IconName; onPress: () => void; dark?: boolean; label?: string }) {
-  const pop = ui.name === 'pop';
+  const pop = ui.bold;
   const bg = dark ? (pop ? colors.flame : colors.ink) : colors.surface;
   const fg = dark && !pop ? colors.white : colors.ink;
   const SIZE = 50;
@@ -466,7 +466,7 @@ export function IconButton({ icon, onPress, dark, label }: { icon: IconName; onP
                 backgroundColor: bg,
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderWidth: pop ? 2.5 : 0,
+                borderWidth: pop ? ui.outline : 0,
                 borderColor: colors.ink,
               },
               pop ? null : (shadow.card as ViewStyle),
@@ -492,8 +492,8 @@ export function ModalBar({ title, onClose }: { title: string; onClose: () => voi
           width: 36,
           height: 36,
           borderRadius: 18,
-          backgroundColor: ui.name === 'pop' ? colors.surface : colors.soft,
-          borderWidth: ui.outline > 0 ? 2.5 : 0,
+          backgroundColor: ui.bold ? colors.surface : colors.soft,
+          borderWidth: ui.outline > 0 ? ui.outline : 0,
           borderColor: colors.ink,
           alignItems: 'center',
           justifyContent: 'center',

@@ -40,7 +40,7 @@ function kindIcon(k: Activity['kind']): { icon: IconName; bg: string; fg: string
 const shadowText = (o = 3) => (ui.name === 'pop' ? { textShadowColor: colors.ink, textShadowOffset: { width: o, height: o }, textShadowRadius: 0 } : {});
 
 function HeroCard({ children }: { children: React.ReactNode }) {
-  if (ui.name === 'pop') {
+  if (ui.bold) {
     return (
       <Surface bg={colors.flame} corner={radius.xl} offset={5} style={{ padding: 18, alignItems: 'center', gap: 14 }}>
         {children}
@@ -65,7 +65,7 @@ function MyTask({ goalId, task, dark }: { goalId: string; task?: string; dark?: 
   const toast = useToast();
   const [editing, setEditing] = useState(!task);
   const [text, setText] = useState(task ?? '');
-  const pop = ui.name === 'pop';
+  const pop = ui.bold;
   if (!editing && task) {
     const row = (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -133,7 +133,7 @@ function MyTask({ goalId, task, dark }: { goalId: string; task?: string; dark?: 
               fontFamily: fonts.semibold,
               fontSize: 15,
               color: colors.ink,
-              borderWidth: pop ? 2.5 : 0,
+              borderWidth: pop ? ui.outline : 0,
               borderColor: colors.ink,
               outlineStyle: 'none',
             } as object
@@ -168,7 +168,7 @@ export default function Home() {
       </Screen>
     );
   }
-  const pop = ui.name === 'pop';
+  const pop = ui.bold;
   const personal = goal.kind === 'personal';
   const weekly = goal.cadence === 'weekly';
   const unit = E.unitOf(goal);
@@ -180,6 +180,16 @@ export default function Home() {
   const joined = people.some((m) => m.id === state.me);
   const iDone = !!goal.done[state.me];
   const others = pending.filter((m) => m.id !== state.me);
+  // Two photos are free to look at before you check in; the rest unblur once you are in.
+  const withPhotos = people.filter((m) => m.id !== state.me && goal.done[m.id]?.uri);
+  const peeks = new Set(withPhotos.slice(0, 2).map((m) => m.id));
+  const lockedCount = joined && !iDone ? withPhotos.length - peeks.size : 0;
+  const peekNote =
+    lockedCount > 0 ? (
+      <T variant="small" color={colors.ink2}>
+        {`${peeks.size} free peek${peeks.size === 1 ? '' : 's'}. Check in to unblur the other ${lockedCount}.`}
+      </T>
+    ) : null;
   const msLeft = E.msUntilMidnight(now);
   const lastDay = !weekly || E.daysLeftInWeek(now) === 1;
   const left = E.deadlineLabel(goal, now).replace(' left', '');
@@ -425,11 +435,12 @@ export default function Home() {
       ) : null}
 
       <Section title={weekly ? "This week's proof" : "Today's proof"}>
+        {peekNote}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 8, gap: 14 }}>
           {people.map((m, i) => {
             const p = goal.done[m.id];
-            // Like BeReal: friends' photos stay blurred until you have posted yours.
-            const locked = !!p?.uri && m.id !== state.me && joined && !iDone;
+            // Like BeReal: friends' photos stay blurred until you have posted yours, apart from a couple of free peeks.
+            const locked = !!p?.uri && m.id !== state.me && joined && !iDone && !peeks.has(m.id);
             const tilt = (i % 2 ? 1 : -1) * (pop ? 1.2 : ui.rotate);
             if (p) {
               return (

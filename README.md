@@ -102,7 +102,8 @@ Optional check against the real project: `E2E_A=... E2E_B=... E2E_PW=... npx tsx
 - **Call BS**: under a friend's proof on Today, tap "Call BS". When a majority of the others agree, the check-in is thrown out and they can try again. Tap again to take your flag back.
 - **Swipe** the streak card left or right on Today to move between streaks (the dots and chips follow).
 - **Cheers**: tap the heart under a friend's proof to cheer them (tap again to undo). They see the count on their own proof. **Double-tap the proof photo** to cheer with a big heart burst.
-- **Check in to see**: friends' proof photos stay blurred until you have checked in yourself, so everyone posts before they peek. Zero-cheer proofs say "Be first". Streaks at 7, 14, 30, 50, 100 and 365 days get a milestone pill.
+- **Looks**: Pop (loud cartoon), Mellow (in between: thin outlines, softer colours, round headlines over friendly body text) and Cozy (soft pastel). Switch on the Crew tab.
+- **Check in to see**: friends' proof photos stay blurred until you have checked in yourself, so everyone posts before they peek. Two photos are free to look at; the rest unblur once you are in. Zero-cheer proofs say "Be first". Streaks at 7, 14, 30, 50, 100 and 365 days get a milestone pill.
 - **Timezones**: a new crew uses your phone's timezone, so "end of day" and the nightly close match where you live.
 - **Instant feel**: check-ins, cheers, flags, bets and hearts show immediately, then the server's answer replaces them. If something fails you get a toast and the app re-syncs.
 - **Crash safety**: an error screen with "Try again" replaces a blank page.

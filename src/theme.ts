@@ -1,8 +1,8 @@
 /**
- * Two looks share one set of semantic tokens. `colors`, `fonts`, `radius`, `shadow` and `ui` are
+ * Three looks share one set of semantic tokens. `colors`, `fonts`, `radius`, `shadow` and `ui` are
  * mutable on purpose: applyTheme() rewrites them, and the root remounts so every screen re-reads them.
  */
-export type ThemeName = 'pop' | 'cozy';
+export type ThemeName = 'pop' | 'cozy' | 'mellow';
 
 const palettes = {
   // Loud cartoon: butter paper, plum outlines, candy colours.
@@ -66,6 +66,37 @@ const palettes = {
     night2: '#705B53',
     white: '#FFFFFF',
   },
+  // In between: pop's outlined stickers, but softer colours, thinner lines and small shadows.
+  mellow: {
+    bg: '#FDF2DD',
+    surface: '#FFFCF5',
+    ink: '#3B2A45',
+    ink2: '#66547A',
+    ink3: '#6F5E7B',
+    line: '#EBD9B8',
+    soft: '#FBE9BC',
+    dash: '#CDB98C',
+    mute: '#BDAECB',
+    flame: '#EC5B2B',
+    flameInk: '#C4501F',
+    flame2: '#FFBB4D',
+    flameSoft: '#FDDCC6',
+    lime: '#A3DF7E',
+    limeInk: '#1F4420',
+    violet: '#6C55CF',
+    violetSoft: '#E8E1FD',
+    mint: '#2E8E62',
+    mintSoft: '#D3F1E1',
+    rose: '#CB4469',
+    roseSoft: '#FCD9E4',
+    blue: '#3A74C4',
+    blueSoft: '#D9E9FB',
+    sun: '#85590A',
+    sunSoft: '#FCEBB0',
+    night: '#3B2A45',
+    night2: '#54406A',
+    white: '#FFFFFF',
+  },
 } as const;
 
 type Palette = { [K in keyof (typeof palettes)['pop']]: string };
@@ -73,11 +104,14 @@ type Palette = { [K in keyof (typeof palettes)['pop']]: string };
 const fontSets = {
   pop: { regular: 'Fredoka_400Regular', medium: 'Fredoka_500Medium', semibold: 'Fredoka_600SemiBold', bold: 'Fredoka_700Bold', xbold: 'Fredoka_700Bold' },
   cozy: { regular: 'Nunito_400Regular', medium: 'Nunito_600SemiBold', semibold: 'Nunito_700Bold', bold: 'Nunito_800ExtraBold', xbold: 'Nunito_800ExtraBold' },
+  // Round Fredoka headlines over friendly Nunito body text.
+  mellow: { regular: 'Nunito_400Regular', medium: 'Nunito_600SemiBold', semibold: 'Nunito_700Bold', bold: 'Fredoka_600SemiBold', xbold: 'Fredoka_700Bold' },
 } as const;
 
 const radii = {
   pop: { sm: 12, md: 18, lg: 24, xl: 32, pill: 999 },
   cozy: { sm: 14, md: 20, lg: 28, xl: 36, pill: 999 },
+  mellow: { sm: 13, md: 19, lg: 26, xl: 34, pill: 999 },
 };
 
 /** Structural style rules that are not colours. */
@@ -86,6 +120,8 @@ const uis = {
     name: 'pop' as ThemeName,
     label: 'Pop',
     /** Outline width on cards, buttons, avatars. */
+    /** True when surfaces are drawn as outlined stickers (pop and mellow). */
+    bold: true,
     outline: 2.5,
     /** Hard offset shadow under surfaces (0 = use soft shadow instead). */
     hard: 4,
@@ -100,6 +136,7 @@ const uis = {
   cozy: {
     name: 'cozy' as ThemeName,
     label: 'Cozy',
+    bold: false,
     outline: 0,
     hard: 0,
     lip: 4,
@@ -108,12 +145,24 @@ const uis = {
     bgDots: false,
     paper: '#FBF4E6',
   },
+  mellow: {
+    name: 'mellow' as ThemeName,
+    label: 'Mellow',
+    bold: true,
+    outline: 1.75,
+    hard: 2.5,
+    lip: 0,
+    track: 0.4,
+    rotate: 1,
+    bgDots: true,
+    paper: '#FDF2DD',
+  },
 };
 
 export const colors: Palette = { ...palettes.pop };
 export const fonts: { [K in keyof (typeof fontSets)['pop']]: string } = { ...fontSets.pop };
 export const radius: { sm: number; md: number; lg: number; xl: number; pill: number } = { ...radii.pop };
-export const ui: (typeof uis)['pop'] | (typeof uis)['cozy'] = { ...uis.pop } as (typeof uis)['pop'];
+export const ui: (typeof uis)['pop'] | (typeof uis)['cozy'] | (typeof uis)['mellow'] = { ...uis.pop } as (typeof uis)['pop'];
 
 type Soft = { shadowColor: string; shadowOpacity: number; shadowRadius: number; shadowOffset: { width: number; height: number }; elevation: number };
 export const shadow: { card: Soft | Record<string, never>; lift: Soft | Record<string, never> } = { card: {}, lift: {} };
@@ -123,7 +172,7 @@ export function applyTheme(name: ThemeName) {
   Object.assign(fonts, fontSets[name]);
   Object.assign(radius, radii[name]);
   Object.assign(ui, uis[name]);
-  if (name === 'pop') {
+  if (name !== 'cozy') {
     // Hard shadows are drawn by <Surface>; the soft one stays off.
     shadow.card = {};
     shadow.lift = {};
@@ -136,6 +185,7 @@ applyTheme('pop');
 
 export const THEME_LIST: { name: ThemeName; label: string; blurb: string }[] = [
   { name: 'pop', label: 'Pop', blurb: 'Loud cartoon. Thick outlines, candy colours.' },
+  { name: 'mellow', label: 'Mellow', blurb: 'In between. Thin outlines, softer colours.' },
   { name: 'cozy', label: 'Cozy', blurb: 'Soft and wholesome. Cream paper, pastel stickers.' },
 ];
 

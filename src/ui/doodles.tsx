@@ -434,7 +434,7 @@ const hash = (str: string) => {
 
 export function Doodle({ name, size = 28, style }: { name: IconName; size?: number; style?: StyleProp<ViewStyle> }) {
   const def = (ICONS[name] ?? ICONS.star) as Def;
-  const pop = ui.name === 'pop';
+  const pop = ui.bold;
   const art = useMemo(() => {
     const base = hash(name);
     return {

@@ -6,7 +6,7 @@ import { Mascot } from './art';
 
 /** Blank polaroids tucked behind a sleeping camera. Nothing from the real photos is shown while sealed. */
 export function SealedArt({ height = 168 }: { height?: number }) {
-  const pop = ui.name === 'pop';
+  const pop = ui.bold;
   const card = (rot: number, left: string, top: number, tint: string) => (
     <View
       style={{
@@ -17,7 +17,7 @@ export function SealedArt({ height = 168 }: { height?: number }) {
         height: 74,
         borderRadius: 10,
         backgroundColor: colors.white,
-        borderWidth: pop ? 2.5 : 0,
+        borderWidth: pop ? ui.outline : 0,
         borderColor: colors.ink,
         padding: 5,
         transform: [{ rotate: `${rot}deg` }],
@@ -44,7 +44,7 @@ export function SealedArt({ height = 168 }: { height?: number }) {
           backgroundColor: colors.lime,
           alignItems: 'center',
           justifyContent: 'center',
-          borderWidth: pop ? 2.5 : 0,
+          borderWidth: pop ? ui.outline : 0,
           borderColor: colors.ink,
         }}
       >

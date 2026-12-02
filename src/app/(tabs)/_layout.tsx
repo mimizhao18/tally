@@ -19,8 +19,8 @@ function TabIcon({ kind, focused, label }: { kind: MascotKind | 'crew'; focused:
         justifyContent: 'center',
         gap: 1,
         borderRadius: 24,
-        backgroundColor: focused ? (ui.name === 'pop' ? colors.flame2 : colors.flameSoft) : 'transparent',
-        borderWidth: focused && ui.outline > 0 ? 2.5 : 0,
+        backgroundColor: focused ? (ui.bold ? colors.flame2 : colors.flameSoft) : 'transparent',
+        borderWidth: focused && ui.outline > 0 ? ui.outline : 0,
         borderColor: colors.ink,
       }}
     >

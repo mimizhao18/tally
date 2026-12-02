@@ -14,7 +14,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const v = useRef(new Animated.Value(0)).current;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const insets = useSafeAreaInsets();
-  const pop = ui.name === 'pop';
+  const pop = ui.bold;
 
   const show = useCallback(
     (m: string) => {
