@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Three looks share one set of semantic tokens. `colors`, `fonts`, `radius`, `shadow` and `ui` are
  * mutable on purpose: applyTheme() rewrites them, and the root remounts so every screen re-reads them.
  */
@@ -66,35 +66,35 @@ const palettes = {
     night2: '#705B53',
     white: '#FFFFFF',
   },
-  // In between: pop's outlined stickers, but softer colours, thinner lines and small shadows.
+  // In between: cozy warmth and soft shapes, but with pop's strong ink-on-colour contrast and a solid tinted background.
   mellow: {
-    bg: '#FDF2DD',
-    surface: '#FFFCF5',
-    ink: '#3B2A45',
-    ink2: '#66547A',
-    ink3: '#6F5E7B',
-    line: '#EBD9B8',
-    soft: '#FBE9BC',
-    dash: '#CDB98C',
-    mute: '#BDAECB',
-    flame: '#EC5B2B',
-    flameInk: '#C4501F',
-    flame2: '#FFBB4D',
-    flameSoft: '#FDDCC6',
-    lime: '#A3DF7E',
-    limeInk: '#1F4420',
-    violet: '#6C55CF',
-    violetSoft: '#E8E1FD',
-    mint: '#2E8E62',
-    mintSoft: '#D3F1E1',
-    rose: '#CB4469',
-    roseSoft: '#FCD9E4',
-    blue: '#3A74C4',
-    blueSoft: '#D9E9FB',
-    sun: '#85590A',
-    sunSoft: '#FCEBB0',
-    night: '#3B2A45',
-    night2: '#54406A',
+    bg: '#F8DFC2',
+    surface: '#FFF8EE',
+    ink: '#33211C',
+    ink2: '#5C4338',
+    ink3: '#694E41',
+    line: '#E4C7A4',
+    soft: '#F5D3A8',
+    dash: '#B98F68',
+    mute: '#BBA391',
+    flame: '#E4592B',
+    flameInk: '#A93A14',
+    flame2: '#FFB95C',
+    flameSoft: '#FBD5BC',
+    lime: '#A8D97F',
+    limeInk: '#1E3E1D',
+    violet: '#6650C7',
+    violetSoft: '#E5DCF8',
+    mint: '#1F6F4B',
+    mintSoft: '#CFEBD9',
+    rose: '#AE3157',
+    roseSoft: '#F8D2DC',
+    blue: '#2A5FA8',
+    blueSoft: '#D2E4F6',
+    sun: '#7C5309',
+    sunSoft: '#FAE3A0',
+    night: '#33211C',
+    night2: '#4D352D',
     white: '#FFFFFF',
   },
 } as const;
@@ -104,14 +104,14 @@ type Palette = { [K in keyof (typeof palettes)['pop']]: string };
 const fontSets = {
   pop: { regular: 'Fredoka_400Regular', medium: 'Fredoka_500Medium', semibold: 'Fredoka_600SemiBold', bold: 'Fredoka_700Bold', xbold: 'Fredoka_700Bold' },
   cozy: { regular: 'Nunito_400Regular', medium: 'Nunito_600SemiBold', semibold: 'Nunito_700Bold', bold: 'Nunito_800ExtraBold', xbold: 'Nunito_800ExtraBold' },
-  // Round Fredoka headlines over friendly Nunito body text.
-  mellow: { regular: 'Nunito_400Regular', medium: 'Nunito_600SemiBold', semibold: 'Nunito_700Bold', bold: 'Fredoka_600SemiBold', xbold: 'Fredoka_700Bold' },
+  // Friendly Nunito all the way through, in its heavier weights so it holds up against the outlines.
+  mellow: { regular: 'Nunito_600SemiBold', medium: 'Nunito_700Bold', semibold: 'Nunito_800ExtraBold', bold: 'Nunito_800ExtraBold', xbold: 'Nunito_800ExtraBold' },
 } as const;
 
 const radii = {
   pop: { sm: 12, md: 18, lg: 24, xl: 32, pill: 999 },
   cozy: { sm: 14, md: 20, lg: 28, xl: 36, pill: 999 },
-  mellow: { sm: 13, md: 19, lg: 26, xl: 34, pill: 999 },
+  mellow: { sm: 14, md: 20, lg: 28, xl: 36, pill: 999 },
 };
 
 /** Structural style rules that are not colours. */
@@ -149,13 +149,13 @@ const uis = {
     name: 'mellow' as ThemeName,
     label: 'Mellow',
     bold: true,
-    outline: 1.75,
-    hard: 2.5,
+    outline: 2.5,
+    hard: 3,
     lip: 0,
-    track: 0.4,
-    rotate: 1,
-    bgDots: true,
-    paper: '#FDF2DD',
+    track: 0.5,
+    rotate: 1.2,
+    bgDots: false,
+    paper: '#F8DFC2',
   },
 };
 
@@ -185,7 +185,7 @@ applyTheme('pop');
 
 export const THEME_LIST: { name: ThemeName; label: string; blurb: string }[] = [
   { name: 'pop', label: 'Pop', blurb: 'Loud cartoon. Thick outlines, candy colours.' },
-  { name: 'mellow', label: 'Mellow', blurb: 'In between. Thin outlines, softer colours.' },
+  { name: 'mellow', label: 'Mellow', blurb: 'Warm and cozy, with bold outlines and a solid peach backdrop.' },
   { name: 'cozy', label: 'Cozy', blurb: 'Soft and wholesome. Cream paper, pastel stickers.' },
 ];
 
