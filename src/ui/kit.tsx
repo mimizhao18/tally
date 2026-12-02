@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import React from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { Animated, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { useStore } from '../store/store';
@@ -184,15 +184,35 @@ export function Header({ title, kicker, kickerIcon, right }: { title: string; ki
   );
 }
 
-export function Section({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
+/** Content eases up into place when it first appears. Springs are kept for entrances, not every tap. */
+export function Rise({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  const v = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    Animated.spring(v, { toValue: 1, delay, friction: 8, tension: 70, useNativeDriver: true }).start();
+  }, [v, delay]);
   return (
-    <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <T variant="h2">{title}</T>
-        {action}
-      </View>
+    <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>
       {children}
-    </View>
+    </Animated.View>
+  );
+}
+
+export function Section({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
+  const pop = ui.name === 'pop';
+  return (
+    <Rise>
+      <View style={{ gap: 12 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          {/* A marker swipe behind the title, like a highlighter on a paper note. */}
+          <View style={{ alignSelf: 'flex-start' }}>
+            {pop ? <View style={{ position: 'absolute', left: -4, right: -6, bottom: 3, height: 10, backgroundColor: '#FFCF33', borderRadius: 5, transform: [{ rotate: '-1.2deg' }] }} /> : null}
+            <T variant="h2">{title}</T>
+          </View>
+          {action}
+        </View>
+        {children}
+      </View>
+    </Rise>
   );
 }
 
