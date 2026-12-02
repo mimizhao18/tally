@@ -1,16 +1,13 @@
-import { Fredoka_400Regular, Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
 import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { StoreProvider, useStore } from '../store/store';
-import { ThemeCtx } from '../store/themeCtx';
-import { ThemeName, applyTheme, colors } from '../theme';
+import { colors } from '../theme';
 import { ConfettiProvider } from '../ui/Confetti';
 import { Onboarding } from '../ui/Onboarding';
 import { ToastProvider, useToast } from '../ui/Toast';
@@ -34,8 +31,6 @@ export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<vo
   );
 }
 
-const THEME_KEY = 'tally:theme';
-
 /** Shows backend errors as toasts. */
 function ErrorBridge() {
   const { error, clearError } = useStore();
@@ -51,49 +46,22 @@ function ErrorBridge() {
 function Shell() {
   const { ready, phase } = useStore();
   const [fontsLoaded] = useFonts({
-    Fredoka_400Regular,
-    Fredoka_500Medium,
-    Fredoka_600SemiBold,
-    Fredoka_700Bold,
     Nunito_400Regular,
     Nunito_600SemiBold,
     Nunito_700Bold,
     Nunito_800ExtraBold,
     ...Ionicons.font,
   });
-  const [theme, setThemeState] = useState<ThemeName | null>(null);
 
   useEffect(() => {
-    AsyncStorage.getItem(THEME_KEY)
-      .then((v) => {
-        const t: ThemeName = v === 'cozy' || v === 'mellow' ? v : 'pop';
-        applyTheme(t);
-        setThemeState(t);
-      })
-      .catch(() => {
-        applyTheme('pop');
-        setThemeState('pop');
-      });
-  }, []);
+    if (ready && fontsLoaded) SplashScreen.hideAsync().catch(() => {});
+  }, [ready, fontsLoaded]);
 
-  const setTheme = useCallback((t: ThemeName) => {
-    applyTheme(t);
-    setThemeState(t);
-    AsyncStorage.setItem(THEME_KEY, t).catch(() => {});
-  }, []);
-
-  const ctx = useMemo(() => ({ name: theme ?? 'pop', setTheme }), [theme, setTheme]);
-
-  useEffect(() => {
-    if (ready && fontsLoaded && theme) SplashScreen.hideAsync().catch(() => {});
-  }, [ready, fontsLoaded, theme]);
-
-  if (!ready || !fontsLoaded || !theme) return null;
+  if (!ready || !fontsLoaded) return null;
 
   return (
-    <ThemeCtx.Provider value={ctx}>
-      {/* Changing the key remounts the tree so every screen re-reads the mutable theme tokens. */}
-      <ToastProvider key={theme}>
+    <>
+      <ToastProvider>
         <ConfettiProvider>
         <StatusBar style="dark" />
         <ErrorBridge />
@@ -112,7 +80,7 @@ function Shell() {
         ) : null}
         </ConfettiProvider>
       </ToastProvider>
-    </ThemeCtx.Provider>
+    </>
   );
 }
 

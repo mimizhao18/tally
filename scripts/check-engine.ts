@@ -186,6 +186,12 @@ function ok(name: string, cond: boolean) {
   ok('outsiders cannot back it', E.joinBet(s, b.id, 'jordan', 'yes').bets[0].yes.join() === 'me');
   ok('outsiders cannot vote', Object.keys(E.voteBet(s, b.id, 'jordan', 'yes').bets[0].votes).length === 0);
   let t = E.joinBet(s, b.id, 'maya', 'yes');
+  ok('voting is locked until the pledge closes', Object.keys(E.voteBet(t, b.id, 'maya', 'no').bets[0].votes).length === 0);
+  ok('sides can still be taken before it closes', E.canTakeSide(t, t.bets[0]) && !E.canVote(t, t.bets[0]));
+  // Move the clock past the closing time.
+  t = { ...t, bets: t.bets.map((x) => ({ ...x, closesAt: E.nowMs(t) - 1000 })) };
+  ok('after closing, sides are locked', E.joinBet(t, b.id, 'sam', 'yes').bets[0].yes.join() === t.bets[0].yes.join());
+  ok('after closing, voting opens', E.canVote(t, t.bets[0]) && !E.canTakeSide(t, t.bets[0]));
   t = E.voteBet(t, b.id, 'maya', 'no');
   t = E.voteBet(t, b.id, 'sam', 'no');
   ok('two invited friends settle it', t.bets[0].status === 'resolved' && t.bets[0].outcome === 'no');

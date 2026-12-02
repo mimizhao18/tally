@@ -62,6 +62,8 @@ export type Bet = {
   outcome?: 'yes' | 'no';
   createdAt: number;
   closesLabel: string;
+  /** When sides lock and voting opens. Missing on very old bets, which allow both. */
+  closesAt?: number;
 };
 
 export type Iou = {
@@ -71,6 +73,8 @@ export type Iou = {
   stake: Stake;
   reason: string;
   createdAt: number;
+  /** The person who owes says they paid; the person owed confirms with paidAt. */
+  claimedAt?: number;
   paidAt?: number;
 };
 

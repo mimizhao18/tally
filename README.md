@@ -63,14 +63,17 @@ src/ui/             design kit (Text, Button, Card, Avatar, StreakRing, Toast)
 scripts/            rule checks (check-engine.ts), optional live end-to-end check (e2e-live.ts)
 ```
 
-## Two looks
+## Look
 
-Crew tab → **Look** switches the whole app live (saved on device):
+One warm, cozy style: solid peach background, bold brown outlines, hard shadows and rounded Nunito type. Mascots: Ember (streaks), Boba (bets), Snap (drops), plus animal avatars for friends.
 
-- **Pop**: loud cartoon. Thick plum outlines, hard offset shadows, candy colours, Fredoka font.
-- **Cozy**: soft and wholesome. Cream paper, pastel stickers, chunky 3D buttons, Nunito font.
+## Bets, in short
 
-Both use the same mascots: Ember (streaks), Boba (bets), Snap (drops), plus animal avatars for friends.
+- Pick a stake from a compact dropdown (treats, favors, dares) or type your own with **Other**. Stakes are never cash.
+- Closing time is a quick chip or any date and time from the built-in calendar.
+- Sides lock when the bet closes; only then can friends vote on whether it happened.
+- Paying is two steps: the debtor taps **I paid**, the creditor confirms **Got it**.
+- Bets nobody resolves are voided after 3 days.
 
 ## Live mode (Supabase)
 
@@ -102,7 +105,7 @@ Optional check against the real project: `E2E_A=... E2E_B=... E2E_PW=... npx tsx
 - **Call BS**: under a friend's proof on Today, tap "Call BS". When a majority of the others agree, the check-in is thrown out and they can try again. Tap again to take your flag back.
 - **Swipe** the streak card left or right on Today to move between streaks (the dots and chips follow).
 - **Cheers**: tap the heart under a friend's proof to cheer them (tap again to undo). They see the count on their own proof. **Double-tap the proof photo** to cheer with a big heart burst.
-- **Looks**: Pop (loud cartoon), Mellow (cozy and warm: solid peach background, bold brown outlines, rounded Nunito type, Pop-level contrast) and Cozy (soft pastel). Switch on the Crew tab.
+- **Look**: one warm, cozy style with a solid peach background, bold brown outlines, rounded Nunito type and high contrast.
 - **Check in to see**: friends' proof photos stay blurred until you have checked in yourself, so everyone posts before they peek. Two photos are free to look at; the rest unblur once you are in. Zero-cheer proofs say "Be first". Streaks at 7, 14, 30, 50, 100 and 365 days get a milestone pill.
 - **Timezones**: a new crew uses your phone's timezone, so "end of day" and the nightly close match where you live.
 - **Instant feel**: check-ins, cheers, flags, bets and hearts show immediately, then the server's answer replaces them. If something fails you get a toast and the app re-syncs.

@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { STAKES, uid } from '../logic/engine';
+import { StakePicker } from '../ui/StakePicker';
+import type { Stake } from '../types';
 import { useStore } from '../store/store';
 import { colors, fonts, radius, ui } from '../theme';
 import type { Cadence, GoalKind } from '../types';
@@ -97,12 +99,11 @@ export default function NewGoal() {
   const [title, setTitle] = useState('');
   const [myTask, setMyTask] = useState('');
   const [icon, setIcon] = useState<IconName>('books');
-  const [stakeId, setStakeId] = useState('boba');
+  const [stake, setStake] = useState<Stake>(STAKES[0]);
   const personal = kind === 'personal';
   const valid = title.trim().length >= 3 && (!personal || myTask.trim().length >= 2);
 
   function create() {
-    const stake = STAKES.find((s) => s.id === stakeId)!;
     dispatch({ t: 'createGoal', id: uid(), title, icon, kind, cadence, stake, myTask: personal ? myTask : undefined });
     tap('success');
     confetti();
@@ -193,18 +194,7 @@ export default function NewGoal() {
       </Section>
 
       <Section title="If it breaks, everyone who missed owes">
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {STAKES.map((s) => (
-            <Chip key={s.id} on={s.id === stakeId} onPress={() => setStakeId(s.id)}>
-              <View style={{ width: 28, height: 28, borderRadius: 14, marginLeft: -6, alignItems: 'center', justifyContent: 'center', backgroundColor: s.id === stakeId ? colors.white : 'transparent' }}>
-                <Doodle name={s.icon} size={24} />
-              </View>
-              <T variant="small" weight="bold" color={s.id === stakeId ? colors.white : colors.ink}>
-                {s.label}
-              </T>
-            </Chip>
-          ))}
-        </View>
+        <StakePicker value={stake} onChange={setStake} />
         <T variant="caption" color={colors.ink3}>
           Starts with 1 freeze. IOUs only, no money moves in the app.
         </T>

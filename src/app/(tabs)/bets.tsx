@@ -12,7 +12,7 @@ import { Avatar, AvatarStack, Button, Card, Empty, Header, IconButton, Pill, Scr
 import { T } from '../../ui/Text';
 import { useToast } from '../../ui/Toast';
 
-/** A row of hand-drawn stake stickers with counts, e.g. [boba] 2  [coffee] 1. */
+/** A single row of hand-drawn stake stickers with counts, e.g. [boba] 2  [coffee] 1  +3. Never wraps. */
 function Tally({ ious, color }: { ious: Iou[]; color: string }) {
   if (ious.length === 0)
     return (
@@ -22,18 +22,28 @@ function Tally({ ious, color }: { ious: Iou[]; color: string }) {
     );
   const m = new Map<string, { n: number; stake: Iou['stake'] }>();
   for (const i of ious) m.set(i.stake.id, { n: (m.get(i.stake.id)?.n ?? 0) + 1, stake: i.stake });
+  const list = [...m.values()].sort((x, y) => y.n - x.n);
+  const shown = list.slice(0, 2);
+  const hidden = list.slice(2).reduce((t, x) => t + x.n, 0);
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-      {[...m.values()].map(({ n, stake }) => (
-        <View key={stake.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-          <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' }}>
-            <Doodle name={stake.icon} size={32} />
+    <View style={{ flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', gap: 8, overflow: 'hidden' }}>
+      {shown.map(({ n, stake }) => (
+        <View key={stake.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+          <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' }}>
+            <Doodle name={stake.icon} size={26} />
           </View>
-          <T variant="title" color={color}>
+          <T variant="h3" color={color}>
             {n}
           </T>
         </View>
       ))}
+      {hidden > 0 ? (
+        <View style={{ paddingHorizontal: 8, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
+          <T variant="caption" weight="bold" color={color}>
+            +{hidden}
+          </T>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -110,10 +120,13 @@ export default function Bets() {
 
 function BetCard({ bet }: { bet: Bet }) {
   const { state, dispatch } = useStore();
+  useNow(30000); // re-check the clock so a pledge flips from picking sides to voting when it closes
   const toast = useToast();
   const subject = E.member(state, bet.subjectId);
   const mine = bet.subjectId === state.me;
   const isOpen = bet.status === 'open';
+  const taking = E.canTakeSide(state, bet);
+  const voting = E.canVote(state, bet);
   const myVote = bet.votes[state.me];
   const yesV = Object.values(bet.votes).filter((v) => v === 'yes').length;
   const noV = Object.values(bet.votes).filter((v) => v === 'no').length;
@@ -136,7 +149,7 @@ function BetCard({ bet }: { bet: Bet }) {
     // Quiet by default so the pledge stays the focus. Colour appears only when a side has won.
     return (
       <Pressable
-        disabled={!isOpen || !inAudience}
+        disabled={!taking || !inAudience}
         onPress={() => {
           tap();
           if (mine && side === 'no') {
@@ -164,7 +177,7 @@ function BetCard({ bet }: { bet: Bet }) {
           {won ? <Ionicons name="trophy" size={14} color={tone.fg} /> : null}
         </View>
         <View style={{ minHeight: 28, justifyContent: 'center' }}>
-          {ids.length ? <AvatarStack members={mem(ids)} size={28} /> : <T variant="caption" color={colors.ink3}>{isOpen ? 'Tap to take this side' : 'No takers'}</T>}
+          {ids.length ? <AvatarStack members={mem(ids)} size={28} /> : <T variant="caption" color={colors.ink3}>{taking ? 'Tap to take this side' : 'No takers'}</T>}
         </View>
       </Pressable>
     );
@@ -179,7 +192,7 @@ function BetCard({ bet }: { bet: Bet }) {
             {who}
           </T>
           <T variant="caption" color={colors.ink3}>
-            {isOpen ? `Closes ${bet.closesLabel}` : bet.status === 'void' ? 'Void' : 'Settled'}
+            {isOpen ? (taking ? `Closes ${bet.closesLabel}` : 'Closed. Time to vote') : bet.status === 'void' ? 'Void' : 'Settled'}
           </T>
         </View>
         <Pill label={bet.stake.label} doodle={bet.stake.icon} bg={colors.soft} fg={colors.ink} />
@@ -207,20 +220,29 @@ function BetCard({ bet }: { bet: Bet }) {
 
       {isOpen ? (
         <View style={{ gap: 10 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <T variant="small" color={colors.ink2}>
-              Crew call: <T variant="small" weight="bold">{yesV} did it</T> · <T variant="small" weight="bold">{noV} didn't</T>
-            </T>
-            <T variant="caption" color={colors.ink3}>
-              {need} votes settles it
-            </T>
-          </View>
+          {voting ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <T variant="small" color={colors.ink2}>
+                Crew call: <T variant="small" weight="bold">{yesV} did it</T> · <T variant="small" weight="bold">{noV} didn't</T>
+              </T>
+              <T variant="caption" color={colors.ink3}>
+                {need} votes settles it
+              </T>
+            </View>
+          ) : (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name="lock-closed" size={13} color={colors.ink3} />
+              <T variant="caption" color={colors.ink2} style={{ flex: 1 }}>
+                Pick a side now. Voting on whether they did it opens when it closes ({bet.closesLabel}).
+              </T>
+            </View>
+          )}
           {!inAudience ? (
             <T variant="caption" color={colors.ink3}>
               {subject?.name ?? 'They'} picked who can weigh in on this one. You can still cheer them on in person.
             </T>
           ) : null}
-          {backed && !mine && !myYes && inAudience ? (
+          {taking && backed && !mine && !myYes && inAudience ? (
             <Button
               label={`Back ${subject?.name ?? 'them'}`}
               icon="heart"
@@ -236,9 +258,9 @@ function BetCard({ bet }: { bet: Bet }) {
           ) : null}
           {mine ? (
             <T variant="caption" color={colors.ink3}>
-              {limited ? 'The friends you picked call it.' : 'The crew calls it.'} You can't vote on your own pledge.
+              {voting ? `${limited ? 'The friends you picked call it.' : 'The crew calls it.'} You can't vote on your own pledge.` : 'Friends pick sides until it closes. Then they vote on whether you did it.'}
             </T>
-          ) : !inAudience ? null : (
+          ) : !inAudience || !voting ? null : (
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Button
                 label={backed ? 'They kept it' : 'They did it'}
@@ -304,12 +326,24 @@ function Settle() {
   const mine = E.myTab(state);
   const rest = open.filter((i) => i.debtorId !== state.me && i.creditorId !== state.me);
   const paid = state.ious.filter((i) => i.paidAt).slice(0, 4);
+  // Anything waiting on a confirmation from me comes first.
+  const owedToMe = [...mine.owedToMe].sort((x, y) => Number(!!y.claimedAt) - Number(!!x.claimedAt));
 
-  const Row = ({ i, action }: { i: Iou; action?: { label: string; msg: string } }) => {
+  const Row = ({ i, kind, last }: { i: Iou; kind?: 'owed' | 'owe'; last?: boolean }) => {
     const d = E.member(state, i.debtorId)!;
     const c = E.member(state, i.creditorId)!;
+    const claimed = !!i.claimedAt && !i.paidAt;
     return (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingVertical: 12,
+          borderBottomWidth: last ? 0 : 1,
+          borderBottomColor: colors.line,
+        }}
+      >
         <View style={{ flexDirection: 'row' }}>
           <Avatar m={d} size={34} ring={colors.surface} />
           <View style={{ marginLeft: -10 }}>
@@ -320,55 +354,72 @@ function Settle() {
           <T variant="small" weight="bold">
             {E.firstName(state, i.debtorId)} → {E.firstName(state, i.creditorId)}
           </T>
-          <T variant="caption" color={colors.ink3} numberOfLines={1}>
-            {i.reason} · {E.timeAgo(i.createdAt, now)}
-          </T>
+          {kind === 'owed' && claimed ? (
+            <T variant="caption" weight="bold" color={colors.flameInk} numberOfLines={1}>
+              Says they paid. Confirm?
+            </T>
+          ) : (
+            <T variant="caption" color={colors.ink3} numberOfLines={1}>
+              {i.reason} · {E.timeAgo(i.createdAt, now)}
+            </T>
+          )}
         </View>
-        <Doodle name={i.stake.icon} size={30} />
-        {action ? (
+        <Doodle name={i.stake.icon} size={28} />
+        {kind === 'owed' ? (
           <Button
-            label={action.label}
+            label="Got it"
             size="sm"
-            variant="lime"
+            variant={claimed ? 'lime' : 'ghost'}
             onPress={() => {
               dispatch({ t: 'settle', iouId: i.id });
               tap('success');
-              toast(action.msg);
+              toast('Marked as paid');
             }}
           />
+        ) : kind === 'owe' ? (
+          claimed ? (
+            <T variant="caption" color={colors.ink3} style={{ maxWidth: 84, textAlign: 'right' }}>
+              Waiting for {c.name}
+            </T>
+          ) : (
+            <Button
+              label="I paid"
+              size="sm"
+              variant="ghost"
+              onPress={() => {
+                dispatch({ t: 'claim', iouId: i.id });
+                tap('success');
+                toast(`Told ${c.name} you paid. They confirm`);
+              }}
+            />
+          )
         ) : null}
       </View>
     );
   };
 
+  const list = (items: Iou[], kind?: 'owed' | 'owe') => items.map((i, n) => <Row key={i.id} i={i} kind={kind} last={n === items.length - 1} />);
+
   return (
     <View style={{ gap: 18 }}>
       <Section title="Owed to you">
         <Card style={{ paddingVertical: 4 }}>
-          {mine.owedToMe.length === 0 ? <Empty mascot="boba" mood="happy" title="Nobody owes you" body="Win a bet or keep a streak alive." /> :mine.owedToMe.map((i) => <Row key={i.id} i={i} action={{ label: 'Got it', msg: 'Marked as paid' }} />)}
+          {owedToMe.length === 0 ? <Empty mascot="boba" mood="happy" title="Nobody owes you" body="Win a bet or keep a streak alive." /> : list(owedToMe, 'owed')}
         </Card>
       </Section>
       <Section title="You owe">
         <Card style={{ paddingVertical: 4 }}>
-          {mine.iOwe.length === 0 ? <Empty mascot="boba" mood="excited" title="You're clear" body="No debts. Keep it that way." /> :mine.iOwe.map((i) => <Row key={i.id} i={i} action={{ label: 'I paid', msg: 'Debt cleared' }} />)}
+          {mine.iOwe.length === 0 ? <Empty mascot="boba" mood="excited" title="You're clear" body="No debts. Keep it that way." /> : list(mine.iOwe, 'owe')}
         </Card>
       </Section>
       {rest.length > 0 ? (
         <Section title="Between friends">
-          <Card style={{ paddingVertical: 4 }}>
-            {rest.map((i) => (
-              <Row key={i.id} i={i} />
-            ))}
-          </Card>
+          <Card style={{ paddingVertical: 4 }}>{list(rest)}</Card>
         </Section>
       ) : null}
       {paid.length > 0 ? (
         <Section title="Recently settled">
-          <Card style={{ paddingVertical: 4, opacity: 0.7 }}>
-            {paid.map((i) => (
-              <Row key={i.id} i={i} />
-            ))}
-          </Card>
+          <Card style={{ paddingVertical: 4, opacity: 0.7 }}>{list(paid)}</Card>
         </Section>
       ) : null}
     </View>

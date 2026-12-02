@@ -37,7 +37,8 @@ function kindIcon(k: Activity['kind']): { icon: IconName; bg: string; fg: string
   }
 }
 
-const shadowText = (o = 3) => (ui.name === 'pop' ? { textShadowColor: colors.ink, textShadowOffset: { width: o, height: o }, textShadowRadius: 0 } : {});
+/** Big white numbers sit on the orange card with a hard ink shadow so they stay readable. */
+const shadowText = (o = 3) => ({ textShadowColor: colors.ink, textShadowOffset: { width: o, height: o }, textShadowRadius: 0 });
 
 function HeroCard({ children }: { children: React.ReactNode }) {
   if (ui.bold) {
@@ -338,7 +339,7 @@ export default function Home() {
         </View>
 
         <StreakRing flags={flags.length ? flags : [false]} size={216} stroke={16}>
-          <T variant="display" color={colors.white} style={shadowText()}>
+          <T variant="display" color={colors.white} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55} style={[{ width: 150, textAlign: 'center', paddingTop: 4 }, shadowText()]}>
             {goal.streak}
           </T>
           <T variant="small" color={colors.white} weight="bold" style={pop ? { textShadowColor: colors.ink, textShadowOffset: { width: 1.5, height: 1.5 }, textShadowRadius: 0 } : undefined}>

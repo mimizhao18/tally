@@ -8,7 +8,7 @@ import * as E from '../logic/engine';
 import type { BetMode, Cadence, GoalKind, Stake, State } from '../types';
 import type { IconName } from '../ui/doodles';
 
-const KEY = 'tally:state:v4';
+const KEY = 'tally:state:v5';
 
 export type Action =
   | { t: 'hydrate'; state: State }
@@ -23,10 +23,11 @@ export type Action =
   | { t: 'createGoal'; id: string; title: string; icon: IconName; kind: GoalKind; cadence: Cadence; stake: Stake; myTask?: string }
   | { t: 'setTask'; goalId: string; text: string }
   | { t: 'dismissRecap' }
-  | { t: 'createBet'; text: string; stake: Stake; closesLabel: string; mode: BetMode; audience?: string[] }
+  | { t: 'createBet'; text: string; stake: Stake; closesLabel: string; closesAt?: number; mode: BetMode; audience?: string[] }
   | { t: 'joinBet'; betId: string; side: 'yes' | 'no' }
   | { t: 'voteBet'; betId: string; vote: 'yes' | 'no' }
   | { t: 'rally'; betId: string; vote: 'yes' | 'no' }
+  | { t: 'claim'; iouId: string }
   | { t: 'settle'; iouId: string }
   | { t: 'createDrop'; title: string; icon: IconName; revealAt: number | null; revealLabel: string; id: string }
   | { t: 'addPhotos'; dropId: string; items: { uri: string; ratio: number }[] }
@@ -68,6 +69,8 @@ function reducer(s: State, a: Action): State {
       return E.voteBet(s, a.betId, s.me, a.vote);
     case 'rally':
       return E.demoRally(s, a.betId, a.vote);
+    case 'claim':
+      return E.claimIou(s, a.iouId, s.me);
     case 'settle':
       return E.settleIou(s, a.iouId);
     case 'createDrop': {
@@ -118,7 +121,7 @@ const StoreCtx = createContext<Ctx | null>(null);
 
 const MODE_KEY = 'tally:mode';
 /** Actions where the local rules match the server closely enough to show instantly. */
-const OPTIMISTIC = new Set<Action['t']>(['checkIn', 'nudge', 'flag', 'cheer', 'joinBet', 'voteBet', 'settle', 'heart', 'setTask']);
+const OPTIMISTIC = new Set<Action['t']>(['checkIn', 'nudge', 'flag', 'cheer', 'joinBet', 'voteBet', 'claim', 'settle', 'heart', 'setTask']);
 const seenKey = (crewId: string) => `tally:seen:${crewId}`;
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
@@ -230,7 +233,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const dispatch = useCallback(
     (a: Action) => {
-      if (mode !== 'live') return rawDispatch(a);
+      if (mode !== 'live') {
+        rawDispatch(a);
+        // In the demo the friend you owe confirms a moment later, the way a real friend would.
+        if (a.t === 'claim') setTimeout(() => rawDispatch({ t: 'settle', iouId: a.iouId }), 1800);
+        return;
+      }
       const cur = liveRef.current;
       if (!cur || !crewId.current) return;
       // Local-only UI state.

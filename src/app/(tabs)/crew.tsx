@@ -5,8 +5,7 @@ import { Share, View } from 'react-native';
 import { remindersOn, remindersSupported, setReminders } from '../../backend/reminders';
 import * as E from '../../logic/engine';
 import { useStore } from '../../store/store';
-import { useTheme } from '../../store/themeCtx';
-import { THEME_LIST, colors, radius, ui } from '../../theme';
+import { colors, radius, ui } from '../../theme';
 import { Mascot } from '../../ui/art';
 import { Doodle } from '../../ui/doodles';
 import { Avatar, Button, Card, Header, Pill, Screen, Section, Surface, tap } from '../../ui/kit';
@@ -23,7 +22,6 @@ export default function Crew() {
   const toast = useToast();
   const awards = E.awards(state);
   const openBet = state.bets.find((b) => b.status === 'open');
-  const { name: look, setTheme } = useTheme();
 
   return (
     <Screen>
@@ -63,35 +61,6 @@ export default function Crew() {
           />
         </View>
       </Card>
-
-      <Section title="Look">
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          {THEME_LIST.map((t) => {
-            const on = t.name === look;
-            return (
-              <View key={t.name} style={{ width: '31.5%' }}>
-              <Surface
-                onPress={() => {
-                  tap('success');
-                  setTheme(t.name);
-                }}
-                corner={radius.lg}
-                offset={on ? 5 : 3}
-                border={on ? colors.ink : undefined}
-                style={{ alignItems: 'center', gap: 6, padding: 10, opacity: 1 }}
-              >
-                <Mascot kind={t.name === 'pop' ? 'ember' : t.name === 'mellow' ? 'snap' : 'boba'} mood={on ? 'excited' : 'happy'} size={56} bob={on} />
-                <T variant="h3">{t.label}</T>
-                <T variant="caption" color={colors.ink3} align="center">
-                  {t.blurb}
-                </T>
-                {on ? <Pill label="Using" icon="checkmark" bg={colors.lime} fg={colors.limeInk} /> : null}
-              </Surface>
-              </View>
-            );
-          })}
-        </View>
-      </Section>
 
       <Section title="Members">
         <Card style={{ paddingVertical: 4 }}>

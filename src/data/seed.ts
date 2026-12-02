@@ -149,6 +149,7 @@ export function seed(): State {
         status: 'open',
         createdAt: now - 2 * DAY,
         closesLabel: 'Friday night',
+        closesAt: now + 2 * DAY,
       },
       {
         id: 'b2',
@@ -163,6 +164,11 @@ export function seed(): State {
         status: 'open',
         createdAt: now - 6 * h,
         closesLabel: 'Tonight, 11:59pm',
+        closesAt: (() => {
+          const d = new Date(now);
+          d.setHours(23, 59, 0, 0);
+          return d.getTime();
+        })(),
       },
       {
         id: 'b3',
@@ -178,6 +184,7 @@ export function seed(): State {
         outcome: 'yes',
         createdAt: now - 6 * DAY,
         closesLabel: 'Saturday',
+        closesAt: now - 5 * DAY,
       },
     ],
     ious: [

@@ -1,10 +1,13 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
-import { STAKES } from '../logic/engine';
+import { STAKES, closeLabel, closeTimeFor, nowMs } from '../logic/engine';
 import { useStore } from '../store/store';
 import { colors, fonts, radius, ui } from '../theme';
-import type { BetMode } from '../types';
+import type { BetMode, Stake } from '../types';
+import { DateTimePick } from '../ui/DateTimePick';
+import { StakePicker } from '../ui/StakePicker';
 import { Doodle, type IconName } from '../ui/doodles';
 import { Avatar, Button, ModalBar, Pill, Screen, Section, Surface, tap } from '../ui/kit';
 import { T } from '../ui/Text';
@@ -75,16 +78,18 @@ export default function NewBet() {
   const toast = useToast();
   const me = state.members.find((m) => m.id === state.me)!;
   const [text, setText] = useState('');
-  const [stakeId, setStakeId] = useState('boba');
+  const [stake, setStake] = useState<Stake>(STAKES[0]);
   const [mode, setMode] = useState<BetMode>('backed');
-  const [deadline, setDeadline] = useState(DEADLINES[0]);
+  const [closeAt, setCloseAt] = useState(() => closeTimeFor(DEADLINES[0], nowMs(state)));
+  const [cal, setCal] = useState(false);
   const [picked, setPicked] = useState<string[] | null>(null);
   const friends = state.members.filter((m) => m.id !== state.me);
-  const stake = STAKES.find((s) => s.id === stakeId)!;
-  const valid = text.trim().length >= 4;
+  const now = nowMs(state);
+  const validTime = closeAt > now + 60 * 1000;
+  const valid = text.trim().length >= 4 && validTime;
 
   function create() {
-    dispatch({ t: 'createBet', text, stake, closesLabel: deadline.toLowerCase(), mode, audience: picked && picked.length > 0 ? picked : undefined });
+    dispatch({ t: 'createBet', text, stake, closesLabel: closeLabel(closeAt, now), closesAt: closeAt, mode, audience: picked && picked.length > 0 ? picked : undefined });
     tap('success');
     toast('Pledge is live. Your friends will pick sides');
     router.back();
@@ -143,18 +148,7 @@ export default function NewBet() {
       </Section>
 
       <Section title={mode === 'backed' ? 'What do you owe if you fail?' : "What's on the line?"}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {STAKES.map((s) => (
-            <Chip key={s.id} on={s.id === stakeId} onPress={() => setStakeId(s.id)}>
-              <View style={{ width: 28, height: 28, borderRadius: 14, marginLeft: -6, alignItems: 'center', justifyContent: 'center', backgroundColor: s.id === stakeId ? colors.white : 'transparent' }}>
-                <Doodle name={s.icon} size={24} />
-              </View>
-              <T variant="small" weight="bold" color={s.id === stakeId ? colors.white : colors.ink}>
-                {s.label}
-              </T>
-            </Chip>
-          ))}
-        </View>
+        <StakePicker value={stake} onChange={setStake} />
         <T variant="caption" color={colors.ink3}>
           {mode === 'backed' ? 'You owe each friend who backed you one. Keep it and it costs nobody anything. ' : "If you lose, you owe each friend who doubted you one. If you win, they owe you. "}No money changes hands in the app.
         </T>
@@ -195,14 +189,38 @@ export default function NewBet() {
 
       <Section title="Closes">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {DEADLINES.map((d) => (
-            <Chip key={d} on={d === deadline} onPress={() => setDeadline(d)}>
-              <T variant="small" weight="bold" color={d === deadline ? colors.white : colors.ink}>
-                {d}
-              </T>
-            </Chip>
-          ))}
+          {DEADLINES.map((d) => {
+            const t = closeTimeFor(d, now);
+            return (
+              <Chip
+                key={d}
+                on={!cal && closeAt === t}
+                onPress={() => {
+                  setCal(false);
+                  setCloseAt(t);
+                }}
+              >
+                <T variant="small" weight="bold" color={!cal && closeAt === t ? colors.white : colors.ink}>
+                  {d}
+                </T>
+              </Chip>
+            );
+          })}
+          <Chip on={cal} onPress={() => setCal((c) => !c)}>
+            <Ionicons name="calendar-outline" size={16} color={cal ? colors.white : colors.ink} />
+            <T variant="small" weight="bold" color={cal ? colors.white : colors.ink}>
+              Pick date and time
+            </T>
+          </Chip>
         </View>
+        {cal ? (
+          <Surface corner={radius.lg} offset={3} style={{ padding: 14 }}>
+            <DateTimePick value={closeAt} onChange={setCloseAt} min={now} />
+          </Surface>
+        ) : null}
+        <T variant="small" weight="bold" color={validTime ? colors.ink2 : colors.rose}>
+          {validTime ? `Sides lock ${closeLabel(closeAt, now)}. Then friends vote.` : 'Pick a time in the future.'}
+        </T>
       </Section>
 
       <View style={{ gap: 10 }}>

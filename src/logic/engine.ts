@@ -12,7 +12,26 @@ export const STAKES: Stake[] = [
   { id: 'dd', label: 'Be the DD', icon: 'car' },
   { id: 'post', label: 'Embarrassing post', icon: 'megaphone' },
   { id: 'bags', label: 'Carry the bags', icon: 'backpack' },
+  { id: 'pizza', label: 'Pizza', icon: 'pizza' },
+  { id: 'snacks', label: 'Bring snacks', icon: 'apple' },
+  { id: 'dessert', label: 'Dessert', icon: 'cake' },
+  { id: 'clean', label: 'Clean the room', icon: 'house' },
+  { id: 'plants', label: 'Water the plants', icon: 'plant' },
+  { id: 'game', label: 'They pick the game', icon: 'game' },
+  { id: 'selfie', label: 'Cringe selfie', icon: 'camera' },
+  { id: 'costume', label: 'Wear a costume', icon: 'ghost' },
+  { id: 'karaoke', label: 'Sing karaoke', icon: 'music' },
+  { id: 'pushups', label: 'Do 20 pushups', icon: 'dumbbell' },
+  { id: 'dare', label: 'Truth or dare', icon: 'dice' },
+  { id: 'nophone', label: 'Phone-free dinner', icon: 'phone' },
+  { id: 'compliments', label: 'Compliment everyone', icon: 'star' },
 ];
+
+/** Anything people type themselves. The id carries the text so different custom stakes never merge. */
+export function customStake(label: string): Stake {
+  const clean = label.trim().replace(/\s+/g, ' ').slice(0, 28);
+  return { id: `custom-${clean.toLowerCase()}`, label: clean, icon: 'star' };
+}
 
 export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
 
@@ -305,7 +324,42 @@ export function catchUp(s: State): State {
 
 /* -------------------------------- bets -------------------------------- */
 
-export function createBet(s: State, input: { text: string; stake: Stake; closesLabel: string; mode?: BetMode; audience?: string[] }): State {
+/** A friendly label for a closing time, like "Tonight, 11:59pm" or "Fri Dec 5, 6:00pm". */
+export function closeLabel(ms: number, now: number): string {
+  const d = new Date(ms);
+  const h = d.getHours();
+  const time = `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}${h >= 12 ? 'pm' : 'am'}`;
+  const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((start(d) - start(new Date(now))) / DAY);
+  if (days === 0) return `${h >= 18 ? 'Tonight' : 'Today'}, ${time}`;
+  if (days === 1) return `Tomorrow, ${time}`;
+  const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${names[d.getDay()]} ${months[d.getMonth()]} ${d.getDate()}, ${time}`;
+}
+
+/** The moment a pledge closes for a deadline chip: the end of that day on the crew's clock. */
+export function closeTimeFor(label: string, now: number): number {
+  const d = new Date(now);
+  d.setHours(23, 59, 0, 0);
+  const l = label.toLowerCase();
+  if (l.startsWith('tomorrow')) d.setDate(d.getDate() + 1);
+  else if (l.startsWith('friday')) d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7));
+  else if (l.startsWith('end of the week')) d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+  return d.getTime();
+}
+
+/** Friends can take sides until the pledge closes. */
+export function canTakeSide(s: State, b: Bet): boolean {
+  return b.status === 'open' && (b.closesAt == null || nowMs(s) < b.closesAt);
+}
+
+/** Voting on whether they did it only opens once the pledge has closed. */
+export function canVote(s: State, b: Bet): boolean {
+  return b.status === 'open' && (b.closesAt == null || nowMs(s) >= b.closesAt);
+}
+
+export function createBet(s: State, input: { text: string; stake: Stake; closesLabel: string; closesAt?: number; mode?: BetMode; audience?: string[] }): State {
   const n = clone(s);
   const text = input.text.trim().replace(/^i will\b\s*/i, '');
   if (text.length < 4) return s;
@@ -323,6 +377,7 @@ export function createBet(s: State, input: { text: string; stake: Stake; closesL
     status: 'open',
     createdAt: nowMs(n),
     closesLabel: input.closesLabel,
+    closesAt: input.closesAt ?? closeTimeFor(input.closesLabel, nowMs(n)),
   };
   n.bets.unshift(bet);
   log(n, 'bet', `${firstName(n, n.me)} pledged "I will ${text}"`, n.me);
@@ -333,7 +388,7 @@ export function createBet(s: State, input: { text: string; stake: Stake; closesL
 export function joinBet(s: State, betId: string, memberId: string, side: 'yes' | 'no'): State {
   const n = clone(s);
   const b = n.bets.find((x) => x.id === betId);
-  if (!b || b.status !== 'open') return s;
+  if (!b || !canTakeSide(n, b)) return s;
   if (memberId === b.subjectId && side === 'no') return s;
   if (memberId !== b.subjectId && !betVoters(n, b).includes(memberId)) return s;
   if (betMode(b) === 'backed' && side === 'no') return s;
@@ -384,10 +439,11 @@ export function resolveBet(n: State, b: Bet, outcome: 'yes' | 'no') {
   );
 }
 
-export function voteBet(s: State, betId: string, memberId: string, vote: 'yes' | 'no'): State {
+export function voteBet(s: State, betId: string, memberId: string, vote: 'yes' | 'no', force = false): State {
   const n = clone(s);
   const b = n.bets.find((x) => x.id === betId);
   if (!b || b.status !== 'open' || memberId === b.subjectId || !betVoters(n, b).includes(memberId)) return s;
+  if (!force && !canVote(n, b)) return s;
   b.votes[memberId] = vote;
   const yes = Object.values(b.votes).filter((v) => v === 'yes').length;
   const no = Object.values(b.votes).filter((v) => v === 'no').length;
@@ -402,12 +458,22 @@ export function demoRally(s: State, betId: string, vote: 'yes' | 'no'): State {
   let n = s;
   for (const m of s.members) {
     if (m.id === s.me) continue;
-    n = voteBet(n, betId, m.id, vote);
+    n = voteBet(n, betId, m.id, vote, true);
   }
   return n;
 }
 
 /* --------------------------------- IOUs -------------------------------- */
+
+/** The person who owes says they paid. The person owed still has to confirm. */
+export function claimIou(s: State, id: string, memberId: string): State {
+  const n = clone(s);
+  const i = n.ious.find((x) => x.id === id);
+  if (!i || i.paidAt || i.claimedAt || i.debtorId !== memberId) return s;
+  i.claimedAt = nowMs(n);
+  log(n, 'iou', `${firstName(n, i.debtorId)} says they paid ${firstName(n, i.creditorId)} ${i.stake.label}`, memberId);
+  return n;
+}
 
 export function settleIou(s: State, id: string): State {
   const n = clone(s);

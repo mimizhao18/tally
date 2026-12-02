@@ -4,15 +4,13 @@ import { colors, fonts, ui } from '../theme';
 
 export type Variant = 'display' | 'title' | 'h2' | 'h3' | 'body' | 'small' | 'caption' | 'label';
 
-// Read at render time so a theme switch (which remounts the tree) picks up the new font set.
 function variantStyle(v: Variant): TextStyle {
   const k = ui.track;
-  const cozy = ui.name === 'cozy';
   switch (v) {
     case 'display':
-      return { fontFamily: fonts.xbold, fontSize: 64, lineHeight: 66, letterSpacing: -3 * k };
+      return { fontFamily: fonts.xbold, fontSize: 64, lineHeight: 82, letterSpacing: -3 * k };
     case 'title':
-      return { fontFamily: fonts.xbold, fontSize: cozy ? 30 : 31, lineHeight: 35, letterSpacing: -0.9 * k };
+      return { fontFamily: fonts.xbold, fontSize: 31, lineHeight: 35, letterSpacing: -0.9 * k };
     case 'h2':
       return { fontFamily: fonts.bold, fontSize: 20, lineHeight: 25, letterSpacing: -0.4 * k };
     case 'h3':
@@ -24,7 +22,7 @@ function variantStyle(v: Variant): TextStyle {
     case 'caption':
       return { fontFamily: fonts.medium, fontSize: 11.5, lineHeight: 15 };
     case 'label':
-      return { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14, letterSpacing: cozy ? 0.9 : 1.1, textTransform: 'uppercase' };
+      return { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14, letterSpacing: 1.1, textTransform: 'uppercase' };
   }
 }
 

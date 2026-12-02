@@ -1,4 +1,4 @@
-import { DAY, daysLeftInWeek, dateKey, nowMs, uid } from '../logic/engine';
+import { DAY, closeTimeFor, daysLeftInWeek, dateKey, nowMs, uid } from '../logic/engine';
 import type { Action } from '../store/store';
 import type { Activity, Bet, Drop, Goal, Iou, Member, Photo, Proof, Recap, RecapItem, Stake, State, Stats } from '../types';
 import type { IconName } from '../ui/doodles';
@@ -211,6 +211,7 @@ export async function fetchState(crewId: string, me: string, seenReveal: Record<
       outcome: b.outcome ?? undefined,
       createdAt: ms(b.created_at),
       closesLabel: b.closes_label ?? '',
+      closesAt: b.closes_at ? ms(b.closes_at) : undefined,
     };
   });
 
@@ -221,6 +222,7 @@ export async function fetchState(crewId: string, me: string, seenReveal: Record<
     stake: { id: i.stake_label, label: i.stake_label, icon: i.stake_icon as IconName },
     reason: i.reason ?? '',
     createdAt: ms(i.created_at),
+    claimedAt: i.claimed_at ? ms(i.claimed_at) : undefined,
     paidAt: i.paid_at ? ms(i.paid_at) : undefined,
   }));
 
@@ -388,6 +390,7 @@ export async function runAction(a: Action, ctx: { crewId: string; me: string; st
         p_closes: a.closesLabel,
         p_mode: a.mode,
         p_audience: a.audience && a.audience.length > 0 ? a.audience : null,
+        p_closes_at: new Date(a.closesAt ?? closeTimeFor(a.closesLabel, Date.now())).toISOString(),
       });
       return;
     case 'joinBet':
@@ -395,6 +398,9 @@ export async function runAction(a: Action, ctx: { crewId: string; me: string; st
       return;
     case 'voteBet':
       await rpc('vote_bet', { p_bet: a.betId, p_vote: a.vote });
+      return;
+    case 'claim':
+      await rpc('claim_iou', { p_iou: a.iouId });
       return;
     case 'settle':
       await rpc('settle_iou', { p_iou: a.iouId });
