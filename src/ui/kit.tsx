@@ -517,19 +517,6 @@ export function Bubble({ children, tone = colors.surface, style }: { children: R
       ) : (
         <View style={{ backgroundColor: tone, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, ...(shadow.card as ViewStyle) }}>{children}</View>
       )}
-      {/* One triangle drawn as a single shape. Its open right edge sits on the box's outline so the two read as one piece. */}
-      <View pointerEvents="none" style={{ position: 'absolute', left: -13, top: '50%', marginTop: pop ? -13.5 : -12 }}>
-        <Svg width={16} height={24} viewBox="0 0 16 24">
-          <Path
-            d="M16 3 L3.5 12 L16 21"
-            fill={tone}
-            stroke={pop ? colors.ink : 'none'}
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-        </Svg>
-      </View>
     </View>
   );
 }
